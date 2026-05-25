@@ -1,0 +1,18 @@
+{
+  "name": "@room-chat/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@room-chat/typescript-config": "workspace:*",
+    "typescript": "^5.8.3"
+  }
+}

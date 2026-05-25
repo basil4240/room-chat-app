@@ -1,0 +1,20 @@
+{
+  "name": "room-chat-app",
+  "private": true,
+  "packageManager": "pnpm@10.28.1",
+  "scripts": {
+    "build": "turbo build",
+    "dev": "turbo dev",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,css}\"",
+    "prisma:generate": "pnpm --filter @room-chat/server prisma:generate",
+    "prisma:migrate": "pnpm --filter @room-chat/server prisma:migrate"
+  },
+  "devDependencies": {
+    "@room-chat/typescript-config": "workspace:*",
+    "prettier": "^3.6.2",
+    "turbo": "^2.5.4",
+    "typescript": "^5.8.3"
+  }
+}

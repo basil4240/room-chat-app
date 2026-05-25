@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+enum RoomStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RoomMemberRole {
+  MEMBER
+  OWNER
+}
+
+model User {
+  id              String       @id @default(uuid())
+  email           String       @unique
+  username        String       @unique
+  passwordHash    String
+  role            UserRole     @default(USER)
+  status          UserStatus   @default(ACTIVE)
+  createdRooms    Room[]       @relation("CreatedRooms")
+  approvedRooms   Room[]       @relation("ApprovedRooms")
+  memberships     RoomMember[]
+  messages        Message[]    @relation("SentMessages")
+  deletedMessages Message[]    @relation("DeletedMessages")
+  auditLogs       AuditLog[]   @relation("ActorAuditLogs")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Room {
+  id           String       @id @default(uuid())
+  name         String
+  slug         String       @unique
+  description  String      @default("")
+  status       RoomStatus   @default(PENDING)
+  createdById  String
+  approvedById String?
+  approvedAt   DateTime?
+  rejectedAt   DateTime?
+  createdBy    User         @relation("CreatedRooms", fields: [createdById], references: [id])
+  approvedBy   User?        @relation("ApprovedRooms", fields: [approvedById], references: [id])
+  members      RoomMember[]
+  messages     Message[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([status])
+  @@index([createdById])
+}
+
+model RoomMember {
+  id       String         @id @default(uuid())
+  roomId   String
+  userId   String
+  role     RoomMemberRole @default(MEMBER)
+  room     Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt DateTime       @default(now())
+
+  @@unique([roomId, userId])
+  @@index([userId])
+}
+
+model Message {
+  id          String    @id @default(uuid())
+  roomId      String
+  senderId    String
+  content     String
+  deletedAt   DateTime?
+  deletedById String?
+  room        Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender      User      @relation("SentMessages", fields: [senderId], references: [id])
+  deletedBy   User?     @relation("DeletedMessages", fields: [deletedById], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([roomId, createdAt])
+  @@index([senderId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  actor      User     @relation("ActorAuditLogs", fields: [actorId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+}

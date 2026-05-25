@@ -1,0 +1,7 @@
+{
+  "extends": "@room-chat/typescript-config/react.json",
+  "compilerOptions": {
+    "baseUrl": "."
+  },
+  "include": ["src"]
+}

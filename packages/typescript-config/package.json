@@ -1,0 +1,10 @@
+{
+  "name": "@room-chat/typescript-config",
+  "private": true,
+  "version": "0.0.0",
+  "files": [
+    "base.json",
+    "nestjs.json",
+    "react.json"
+  ]
+}
